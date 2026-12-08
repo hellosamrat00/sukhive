@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Cormorant, Outfit } from "next/font/google";
+import { Cormorant, Outfit, Syne } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
 import Cursor from "@/components/Cursor";
 import "lenis/dist/lenis.css";
@@ -14,7 +14,7 @@ const serif = Cormorant({
 });
 
 // Wordmark only
-const brand = Cinzel({
+const brand = Syne({
   subsets: ["latin"],
   variable: "--font-brand-face",
   display: "swap",

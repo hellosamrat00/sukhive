@@ -42,6 +42,9 @@ export default function Nav() {
         .fromTo(q(".menu-fade"), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "expo.out", stagger: 0.08 }, "<0.2")
         .fromTo(q(".menu-logo"), { scale: 0.4, rotate: -120, autoAlpha: 0 }, { scale: 1, rotate: 0, autoAlpha: 1, duration: 1.4, ease: "expo.out" }, "<");
       gsap.to(q(".menu-logo-spin"), { rotate: 360, duration: 40, ease: "none", repeat: -1 });
+      // the header logo turns one full revolution over the length of the page
+      if (window.matchMedia("(prefers-reduced-motion: no-preference)").matches)
+        gsap.to(q(".logo-mark img"), { rotate: 360, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 1 } });
     },
     { scope: root }
   );
@@ -100,7 +103,7 @@ export default function Nav() {
                   <li key={l.label} className="overflow-hidden">
                     <a href={l.href} onClick={() => setOpen(false)} className="menu-link flex items-baseline gap-5 py-1 md:gap-8">
                       <span className="label w-6 text-gold">0{i + 1}</span>
-                      <span className="menu-word font-serif text-[52px] font-light leading-[1.05] md:text-[88px] lg:text-[104px]">{l.label}</span>
+                      <span className="menu-word font-serif text-[min(52px,9vh)] font-light leading-[1.05] md:text-[min(88px,11vh)] lg:text-[min(104px,12vh)]">{l.label}</span>
                     </a>
                   </li>
                 ))}

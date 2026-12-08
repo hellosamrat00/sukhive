@@ -122,7 +122,8 @@ export function World() {
                     <p className="mt-2 text-[14px] text-ivory/80">{w.note}</p>
                     <p className="world-more max-w-[34ch] text-[14px] leading-[1.6] text-ivory/85">{w.more}</p>
                   </div>
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full border border-ivory/35 backdrop-blur-sm transition-colors duration-200 group-hover:bg-ivory group-hover:text-ink">
+                  <span className="arrow-swap grid size-11 shrink-0 place-items-center rounded-full border border-ivory/35 backdrop-blur-sm transition-[background-color,color,transform] duration-300 group-hover:bg-ivory group-hover:text-ink">
+                    <ArrowUpRight className="size-4" />
                     <ArrowUpRight className="size-4" />
                   </span>
                 </div>

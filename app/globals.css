@@ -17,7 +17,7 @@
 @theme inline {
   --font-serif: var(--font-serif-face), "Cormorant", Georgia, serif;
   --font-sans: var(--font-sans-face), "Outfit", system-ui, sans-serif;
-  --font-brand: var(--font-brand-face), "Cinzel", Georgia, serif;
+  --font-brand: var(--font-brand-face), "Syne", system-ui, sans-serif;
 }
 
 @layer base {
@@ -126,12 +126,40 @@
     .menu-list .menu-link:focus-visible .menu-word { opacity: 1; transform: translateX(18px); font-style: italic; color: var(--color-gold); }
   }
 
+  .nav-link {
+    position: relative;
+    padding-block: 4px;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 400ms var(--ease-soft);
+  }
+  .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+
   .wordmark {
     font-family: var(--font-brand);
-    font-weight: 500;
-    letter-spacing: 0.22em;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
   }
+
+  /* Arrow that flies out top-right while a fresh one slides in from bottom-left */
+  .arrow-swap { position: relative; overflow: hidden; }
+  .arrow-swap > svg { transition: transform 500ms var(--ease-soft); }
+  .arrow-swap > svg + svg { position: absolute; transform: translate(-150%, 150%); }
+  .group:hover .arrow-swap > svg:first-child,
+  .group:active .arrow-swap > svg:first-child { transform: translate(150%, -150%); }
+  .group:hover .arrow-swap > svg + svg,
+  .group:active .arrow-swap > svg + svg { transform: none; }
+  .group:active .arrow-swap { transform: scale(0.88); }
 
   .carousel-btn {
     display: grid;

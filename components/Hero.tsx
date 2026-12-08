@@ -123,7 +123,7 @@ export default function Hero() {
           .to(q(".hero-drift"), { yPercent: 22, scale: 1.15 }, 0)
           .to(q(".hero-dim"), { opacity: 0.85 }, 0)
           .to(q(".hero-meta"), { autoAlpha: 0, y: -60 }, 0)
-          .to(q(".hero-type-mouse"), { scale: 0.88, autoAlpha: 0.2, transformOrigin: "50% 100%" }, 0);
+          .fromTo(q("#hero-title"), { scale: 1, opacity: 1 }, { scale: 0.88, opacity: 0.2, transformOrigin: "50% 100%" }, 0);
 
         /* ---- 4. pointer parallax: photo and type move against each other ---- */
         if (window.matchMedia("(pointer: fine)").matches) {
