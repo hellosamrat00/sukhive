@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { gsap, Draggable, useGSAP } from "@/lib/gsap";
 import Art, { type ArtName } from "./Art";
 import { ArrowLeft, ArrowRight, Plus } from "./Icons";
@@ -24,10 +25,10 @@ function ProductCard({ p }: { p: Product }) {
             <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-gold" />
             Coming soon
           </p>
-          <a href="#notify" className="btn h-10 border border-ink/15 px-4 text-[13px] hover:border-ink/40">
+          <Link href="/contact" className="btn h-10 border border-ink/15 px-4 text-[13px] hover:border-ink/40">
             <Plus className="size-4" />
             Notify me
-          </a>
+          </Link>
         </div>
       </div>
     </article>

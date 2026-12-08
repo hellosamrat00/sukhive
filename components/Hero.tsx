@@ -2,17 +2,24 @@
 
 import { useId, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { gsap, SplitText, ScrollTrigger, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { CircleArrow } from "./Icons";
 
 const WONK_FROM = '"wght" 300';
 const WONK_TO = '"wght" 700';
 
+// The photo opens out of a small arch to fill the whole hero
+const FULL = "inset(0% 0% 0% 0% round 0px 0px 0px 0px)";
+
+// Set once the loader has played; layout.tsx reads it before paint so the curtain never flashes again
+export const INTRO_KEY = "sukhive-intro";
+
 /** Rotating "breathe in / breathe out" seal with a pulsing core. Decorative. */
 function BreathBadge() {
   const id = useId();
   return (
-    <div aria-hidden="true" className="relative size-[132px] md:size-[160px]">
+    <div aria-hidden="true" className="relative size-[112px] md:size-[132px]">
       <svg viewBox="0 0 200 200" className="hero-badge-ring absolute inset-0 size-full">
         <defs>
           <path id={id} d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
@@ -24,7 +31,7 @@ function BreathBadge() {
         </text>
       </svg>
       <span className="absolute inset-0 grid place-items-center">
-        <span className="hero-breath block size-12 rounded-full bg-gold/80 shadow-[0_0_60px_10px_rgba(184,148,88,0.45)] md:size-14" />
+        <span className="hero-breath block size-10 rounded-full bg-gold/80 shadow-[0_0_60px_10px_rgba(184,148,88,0.45)] md:size-12" />
       </span>
     </div>
   );
@@ -42,31 +49,41 @@ export default function Hero() {
         const split = SplitText.create(lines, { type: "chars", aria: "none" });
         gsap.set(lines, { perspective: 800 });
 
-        /* ---- 1. intro: counter → curtain wipe → arch window bursts open → letters flip in ---- */
-        const counter = { v: 0 };
-        const countEl = q(".hero-count")[0];
+        /* ---- 1. intro (first visit of the session only): counter → curtain wipe → arch opens → letters flip in ---- */
+        const seen = document.documentElement.classList.contains("intro-seen");
+        const curtain = q(".hero-curtain");
         const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-        tl.to(counter, {
-          v: 100,
-          duration: 2.6,
-          ease: "power2.inOut",
-          onUpdate: () => {
-            countEl.textContent = String(Math.round(counter.v)).padStart(3, "0");
-          },
-        })
-          .to(q(".hero-bar"), { scaleX: 1, duration: 2.6, ease: "power2.inOut" }, 0)
-          .fromTo(q(".hero-curtain-word"), { yPercent: 110 }, { yPercent: 0, duration: 1.1 }, 0.1)
-          .to(q(".hero-curtain-inner"), { yPercent: -120, duration: 0.7, ease: "power3.in", stagger: 0.05 })
-          .to(q(".hero-curtain"), { clipPath: "inset(0% 0% 100% 0%)", duration: 1.2, ease: "expo.inOut" }, "-=0.25")
-          .fromTo(
-            q(".hero-window"),
-            { clipPath: "inset(24% 38% 24% 38% round 999px 999px 0px 0px)" },
-            { clipPath: "inset(0% 0% 0% 0% round 0px 0px 0px 0px)", duration: 1.8, ease: "expo.inOut" },
-            "<"
-          )
-          .fromTo(q(".hero-img"), { scale: 1.6, rotate: -4 }, { scale: 1, rotate: 0, duration: 2.6 }, "<")
-          .set(q(".hero-curtain"), { display: "none" })
-          .set(q("[data-hero-item]"), { visibility: "visible" }, "<-0.6")
+        if (!seen) {
+          const counter = { v: 0 };
+          const countEl = q(".hero-count")[0];
+          tl.to(counter, {
+            v: 100,
+            duration: 2.6,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              countEl.textContent = String(Math.round(counter.v)).padStart(3, "0");
+            },
+          })
+            .to(q(".hero-bar"), { scaleX: 1, duration: 2.6, ease: "power2.inOut" }, 0)
+            .fromTo(q(".hero-curtain-word"), { yPercent: 110 }, { yPercent: 0, duration: 1.1 }, 0.1)
+            .to(q(".hero-curtain-inner"), { yPercent: -120, duration: 0.7, ease: "power3.in", stagger: 0.05 })
+            .to(curtain, { clipPath: "inset(0% 0% 100% 0%)", duration: 1.2, ease: "expo.inOut" }, "-=0.25")
+            .call(() => {
+              document.documentElement.classList.add("intro-seen");
+              try {
+                sessionStorage.setItem(INTRO_KEY, "1");
+              } catch {} // private mode: the loader just plays again next time
+            }, [], "+=1.2");
+        }
+        tl.fromTo(
+          q(".hero-window"),
+          { clipPath: "inset(46% 46% 40% 46% round 999px 999px 0px 0px)" },
+          { clipPath: FULL, duration: 1.8, ease: "expo.inOut" },
+          seen ? 0 : "<"
+        )
+          .fromTo(q(".hero-img"), { scale: 1.5, rotate: -3 }, { scale: 1, rotate: 0, duration: 2.6 }, "<")
+          .set(curtain, { display: "none" })
+          .set(q("[data-hero-item]"), { visibility: "visible" }, "<-0.8")
           .from(
             split.chars,
             {
@@ -76,20 +93,20 @@ export default function Hero() {
               autoAlpha: 0,
               transformOrigin: "50% 100% -40px",
               duration: 1.5,
-              stagger: { each: 0.028, from: "start" },
+              stagger: { each: 0.028, from: "center" },
             },
             "<"
           )
           .fromTo(q(".hero-fade"), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, "<0.5")
           .fromTo(q(".hero-badge"), { scale: 0, rotate: -180 }, { scale: 1, rotate: 0, duration: 1.6, ease: "elastic.out(1,0.6)" }, "<0.2")
           .fromTo(
-            document.querySelectorAll("header[data-hero-item]"),
-            { yPercent: -100, autoAlpha: 0 },
-            { yPercent: 0, autoAlpha: 1, duration: 1.2, clearProps: "transform" },
+            document.querySelectorAll("[data-nav-item]"),
+            { y: -40, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 1.2, stagger: 0.08, clearProps: "transform" },
             "<"
           );
 
-        // the italic word keeps "breathing" through its variable-font axes
+        // the italic word keeps "breathing" through its weight axis
         gsap.fromTo(
           q(".hero-wonk"),
           { fontVariationSettings: WONK_FROM },
@@ -111,7 +128,7 @@ export default function Hero() {
           },
         });
 
-        /* ---- 3. scroll-out: lines shear apart, image sinks and zooms, meta drifts away ---- */
+        /* ---- 3. scroll-out: lines shear apart, photo sinks and zooms, meta drifts away ---- */
         gsap
           .timeline({
             defaults: { ease: "none" },
@@ -120,7 +137,7 @@ export default function Hero() {
           })
           .to(q(".hero-line-a"), { xPercent: -22 }, 0)
           .to(q(".hero-line-b"), { xPercent: 18 }, 0)
-          .to(q(".hero-drift"), { yPercent: 22, scale: 1.15 }, 0)
+          .to(q(".hero-drift"), { yPercent: 18, scale: 1.12 }, 0)
           .to(q(".hero-dim"), { opacity: 0.85 }, 0)
           .to(q(".hero-meta"), { autoAlpha: 0, y: -60 }, 0)
           .fromTo(q("#hero-title"), { scale: 1, opacity: 1 }, { scale: 0.88, opacity: 0.2, transformOrigin: "50% 100%" }, 0);
@@ -156,9 +173,7 @@ export default function Hero() {
         </div>
         <div className="overflow-hidden">
           <p className="hero-curtain-inner">
-            <span className="hero-curtain-word wordmark block text-[13vw] leading-[0.9] md:text-[8vw]">
-              Sukhive
-            </span>
+            <span className="hero-curtain-word wordmark block text-[13vw] leading-[0.9] md:text-[9vw]">Sukhive</span>
           </p>
         </div>
         <div>
@@ -189,34 +204,33 @@ export default function Hero() {
               />
             </div>
           </div>
+          <div aria-hidden="true" className="absolute inset-0 bg-ink/30" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-ink/40" />
+          <div aria-hidden="true" className="hero-grain pointer-events-none absolute inset-0" />
         </div>
       </div>
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#1E2924]/35" />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#A85E43]/20 mix-blend-multiply" />
-      <div aria-hidden="true" className="hero-scrim absolute inset-0 -z-10" />
+      {/* Soft gold halo (shows while the photo opens) */}
+      <div aria-hidden="true" className="absolute left-1/2 top-[10%] -z-20 size-[70vmin] -translate-x-1/2 rounded-full bg-gold/15 blur-[120px]" />
       <div aria-hidden="true" className="hero-dim absolute inset-0 -z-10 bg-ink opacity-0" />
-      <div aria-hidden="true" className="hero-grain pointer-events-none absolute inset-0 -z-10" />
 
-      <div className="container-x flex min-h-[100svh] flex-col justify-between pb-10 pt-28 md:pb-12 md:pt-36">
-        <div className="hero-meta flex items-start justify-between gap-6">
-          <p data-hero-item className="hero-fade label flex items-center gap-3 text-ivory/80">
-            <span aria-hidden="true" className="h-px w-10 bg-gold" />
-            The art of spiritual living
-          </p>
-          <p data-hero-item className="hero-fade label hidden text-right text-ivory/60 md:block">
-            Himalayan rituals
-            <br />
-            for modern days
+      <div className="container-x flex min-h-[100svh] flex-col justify-between pb-8 pt-28 md:pb-10 md:pt-32">
+        <div className="hero-meta flex justify-center">
+          <p data-hero-item className="hero-fade label flex items-center gap-3 rounded-full border border-gold/40 bg-ink/40 px-4 py-2 text-ivory/90 backdrop-blur-md">
+            <span aria-hidden="true" className="relative flex size-2">
+              <span className="absolute inset-0 animate-ping rounded-full bg-gold opacity-75" />
+              <span className="relative size-2 rounded-full bg-gold" />
+            </span>
+            Coming soon · Our first collection
           </p>
         </div>
 
-        <h1 id="hero-title" className="my-10">
+        <h1 id="hero-title" className="my-10 text-center">
           <span className="sr-only">Ancient wisdom, made daily.</span>
           <span aria-hidden="true" data-hero-item className="hero-type-mouse block">
-            <span className="hero-line hero-line-a block whitespace-nowrap font-serif text-[clamp(46px,11.5vw,200px)] font-light leading-[0.9] tracking-[-0.055em]">
+            <span className="hero-line hero-line-a block whitespace-nowrap font-serif text-[clamp(40px,9vw,170px)] font-light leading-[0.9] tracking-[-0.04em] drop-shadow-[0_4px_30px_rgba(0,0,0,0.35)]">
               Ancient wisdom,
             </span>
-            <span className="hero-line hero-line-b block whitespace-nowrap pl-[8vw] font-serif text-[clamp(46px,11.5vw,200px)] font-light leading-[0.95] tracking-[-0.055em] md:pl-[18vw]">
+            <span className="hero-line hero-line-b block whitespace-nowrap font-serif text-[clamp(40px,9vw,170px)] font-light leading-[0.95] tracking-[-0.04em] drop-shadow-[0_4px_30px_rgba(0,0,0,0.35)]">
               made{" "}
               <em className="hero-wonk text-[#E9C995]" style={{ fontVariationSettings: WONK_FROM }}>
                 daily.
@@ -225,21 +239,22 @@ export default function Hero() {
           </span>
         </h1>
 
-        <div className="hero-meta flex flex-col items-start justify-between gap-10 md:flex-row md:items-end">
-          <div className="max-w-[44ch]">
-            <p data-hero-item className="hero-fade text-[16px] leading-[1.7] text-ivory/85 md:text-[17px]">
-              Thoughtfully curated rituals, objects and experiences inspired by Himalayan heritage and mindful living.
-            </p>
-            <div data-hero-item className="hero-fade mt-8">
-              <span data-magnetic className="inline-block">
-                <a href="#world" className="btn h-[56px] bg-ivory pl-7 pr-2 text-[15px] text-ink hover:bg-white">
-                  Discover Sukhive
-                  <CircleArrow tone="light" />
-                </a>
-              </span>
-            </div>
+        <div className="hero-meta grid items-end gap-8 md:grid-cols-3">
+          <p data-hero-item className="hero-fade max-w-[34ch] text-center text-[15px] leading-[1.7] text-ivory/80 md:text-left md:text-[16px]">
+            Thoughtfully curated rituals, objects and experiences inspired by Himalayan heritage and mindful living.
+          </p>
+          <div data-hero-item className="hero-fade flex flex-col items-center gap-4">
+            <span data-magnetic className="inline-block">
+              <Link href="/contact" className="btn h-[58px] bg-ivory pl-7 pr-2 text-[15px] text-ink hover:bg-white">
+                Get early access
+                <CircleArrow tone="light" />
+              </Link>
+            </span>
+            <a href="#world" className="nav-link label text-ivory/70 hover:text-ivory">
+              Or explore the world
+            </a>
           </div>
-          <div data-hero-item className="hero-badge self-end">
+          <div data-hero-item className="hero-badge hidden justify-self-end md:block">
             <BreathBadge />
           </div>
         </div>

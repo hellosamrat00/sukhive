@@ -13,6 +13,7 @@ import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
  *  - [data-tilt]     3D tilt toward the pointer (fine pointers only)
  *  - [data-magnetic] element is pulled toward the pointer (fine pointers only)
  *  - [data-wordmark] giant letters rise one by one, scrubbed to scroll
+ *  - body paragraphs (main p, outside the hero) rise line by line out of masks
  */
 export default function Motion({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
@@ -65,6 +66,25 @@ export default function Motion({ children }: { children: ReactNode }) {
             }
           );
         });
+
+        gsap.utils
+          .toArray<HTMLElement>("main p")
+          .filter((p) => !p.closest("#top, form, [role=status]") && !p.classList.contains("label") && (p.textContent ?? "").length > 50)
+          .forEach((p) => {
+            SplitText.create(p, {
+              type: "lines",
+              mask: "lines",
+              autoSplit: true,
+              onSplit: (self) =>
+                gsap.from(self.lines, {
+                  yPercent: 105,
+                  duration: 1.1,
+                  ease: "expo.out",
+                  stagger: 0.08,
+                  scrollTrigger: { trigger: p, start: "top 88%", once: true },
+                }),
+            });
+          });
 
         gsap.set("[data-reveal]", { autoAlpha: 0, y: 40 });
         ScrollTrigger.batch("[data-reveal]", {

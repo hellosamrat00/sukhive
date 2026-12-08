@@ -17,7 +17,7 @@
 @theme inline {
   --font-serif: var(--font-serif-face), "Cormorant", Georgia, serif;
   --font-sans: var(--font-sans-face), "Outfit", system-ui, sans-serif;
-  --font-brand: var(--font-brand-face), "Syne", system-ui, sans-serif;
+  --font-brand: var(--font-brand-face), "Poiret One", system-ui, sans-serif;
 }
 
 @layer base {
@@ -146,9 +146,10 @@
 
   .wordmark {
     font-family: var(--font-brand);
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    font-weight: 400;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
+    -webkit-text-stroke: 0.4px currentColor; /* Poiret One is hairline-thin; this gives it presence */
   }
 
   /* Arrow that flies out top-right while a fresh one slides in from bottom-left */
@@ -201,11 +202,6 @@
   }
 
   .hero-photo { filter: saturate(0.72) sepia(0.14) contrast(0.96); }
-  .hero-scrim {
-    background:
-      linear-gradient(to top, rgb(30 41 36 / 0.92) 0%, rgb(30 41 36 / 0.45) 38%, rgb(30 41 36 / 0.05) 70%, rgb(30 41 36 / 0.35) 100%),
-      linear-gradient(to right, rgb(30 41 36 / 0.45), transparent 60%);
-  }
 
   .split-line { padding-bottom: 0.06em; }
 
@@ -243,8 +239,19 @@
     animation: failsafe-show 0s 6s forwards;
   }
 }
+/* The loader plays once per browser session */
+.intro-seen .hero-curtain { display: none !important; }
 @keyframes failsafe-hide { to { visibility: hidden; } }
 @keyframes failsafe-show { to { visibility: visible; } }
+
+/* Contact confirmation: ring draws, then the tick, then the text rises */
+.success-check circle { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 900ms var(--ease-soft) forwards; transform: rotate(-90deg); transform-origin: center; }
+.success-check path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 600ms 650ms var(--ease-soft) forwards; }
+.success-check { animation: pop 700ms 1100ms var(--ease-soft) both; }
+.success-fade { animation: rise 900ms 900ms var(--ease-soft) both; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { 50% { transform: scale(1.08); } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

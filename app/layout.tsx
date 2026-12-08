@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant, Outfit, Syne } from "next/font/google";
+import { Cormorant, Outfit, Poiret_One } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
 import Cursor from "@/components/Cursor";
+import PageTransition from "@/components/PageTransition";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -14,7 +15,8 @@ const serif = Cormorant({
 });
 
 // Wordmark only
-const brand = Syne({
+const brand = Poiret_One({
+  weight: "400",
   subsets: ["latin"],
   variable: "--font-brand-face",
   display: "swap",
@@ -41,11 +43,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${serif.variable} ${sans.variable} ${brand.variable}`} suppressHydrationWarning>
       <head>
         {/* Lets CSS hide hero items before GSAP reveals them, without hiding content when JS is off */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');try{sessionStorage.getItem('sukhive-intro')&&document.documentElement.classList.add('intro-seen')}catch(e){}" }} />
       </head>
       <body className="bg-ivory font-sans text-ink antialiased">
         <SmoothScroll />
         <Cursor />
+        <PageTransition />
         {children}
       </body>
     </html>
